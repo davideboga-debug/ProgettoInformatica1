@@ -59,21 +59,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const getToken = useCallback(async () => {
-    // Nessuna sessione: evitiamo la chiamata a /token (401) per i visitatori anonimi.
-    if (!user) return null;
     try {
       // Il plugin JWT di Better Auth espone `token()` a runtime; i tipi del
-      // wrapper React non lo dichiarano ancora.
+      // wrapper React non lo dichiarano ancora. La risposta ha forma
+      // `{ data: { session: { token }, user } }`.
       const client = authClient as unknown as {
-        token: () => Promise<{ data?: { token?: string } | null; error?: unknown }>;
+        token: () => Promise<{
+          data?: { token?: string; session?: { token?: string } } | null;
+          error?: unknown;
+        }>;
       };
+      // Verifichiamo la sessione prima di chiedere il JWT: per i visitatori
+      // anonimi evitiamo una chiamata che risponderebbe 401.
+      const session = await authClient.getSession();
+      if (!session.data?.user) return null;
       const { data, error } = await client.token();
       if (error) return null;
-      return data?.token ?? null;
+      return data?.session?.token ?? data?.token ?? null;
     } catch {
       return null;
     }
-  }, [user]);
+  }, []);
 
   const value = useMemo(
     () => ({ user, loading, refresh, signOut, getToken }),
