@@ -62,7 +62,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="site-header">
         <div className="header-inner">
           <Link to="/" className="brand" aria-label="Riuso, home">
-            <span className="brand-mark">R</span>
+            <span className="brand-mark" aria-hidden="true" />
             <span className="brand-name">Riuso</span>
           </Link>
 
