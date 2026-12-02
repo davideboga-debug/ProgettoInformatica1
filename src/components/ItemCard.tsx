@@ -14,15 +14,16 @@ export function ItemCard({
 }) {
   return (
     <article className="item-card">
-      <Link to={`/annuncio/${item.id}`} className="item-media" aria-label={item.title}>
+      <div className="item-media">
         {item.coverUrl ? (
-          <img src={item.coverUrl} alt={item.title} loading="lazy" />
+          <img src={item.coverUrl} alt="" loading="lazy" />
         ) : (
-          <div className="item-placeholder" aria-hidden="true">
+          <div className="item-placeholder">
             <span>{item.category?.name.slice(0, 1) ?? "R"}</span>
           </div>
         )}
         {item.status === "sold" && <span className="sold-ribbon">Venduto</span>}
+        {item.category && <span className="item-category">{item.category.name}</span>}
         {onToggleFavorite && (
           <button
             type="button"
@@ -43,7 +44,7 @@ export function ItemCard({
             />
           </button>
         )}
-      </Link>
+      </div>
       <div className="item-body">
         <Link to={`/annuncio/${item.id}`} className="item-title">
           {item.title}

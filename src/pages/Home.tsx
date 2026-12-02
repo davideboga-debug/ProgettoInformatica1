@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ItemCard } from "../components/ItemCard";
-import { EmptyState, Spinner } from "../components/ui";
+import { EmptyState } from "../components/ui";
 import { SearchIcon, SparkIcon } from "../components/icons";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { euro } from "../lib/format";
 import { useToast } from "../lib/toast";
 import type { Category, Item } from "../lib/types";
 
@@ -54,6 +55,22 @@ export function Home() {
     () => categories.find((entry) => entry.slug === category),
     [categories, category],
   );
+
+  const heroCards = useMemo(() => {
+    const covers = items.filter((item) => item.coverUrl).slice(0, 3);
+    const fallback = [
+      { id: "fallback-a", title: "Vestito a fiori", price: "29 €", emoji: "👗", coverUrl: null },
+      { id: "fallback-b", title: "Sneaker retro", price: "38 €", emoji: "👟", coverUrl: null },
+      { id: "fallback-c", title: "Borsa in cuoio", price: "62 €", emoji: "👜", coverUrl: null },
+    ];
+    return covers.map((item, index) => ({
+      id: item.id,
+      title: item.title,
+      price: euro(item.priceCents),
+      emoji: fallback[index]?.emoji ?? "✨",
+      coverUrl: item.coverUrl,
+    })).concat(fallback.slice(covers.length));
+  }, [items]);
 
   function submitSearch(event: React.FormEvent) {
     event.preventDefault();
@@ -138,22 +155,23 @@ export function Home() {
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
-          <div className="hero-card card-a">
-            <span>👗</span>
-            <small>Vestito a fiori</small>
-            <strong>29 €</strong>
-          </div>
-          <div className="hero-card card-b">
-            <span>👟</span>
-            <small>Sneaker retro</small>
-            <strong>38 €</strong>
-          </div>
-          <div className="hero-card card-c">
-            <span>👜</span>
-            <small>Borsa in cuoio</small>
-            <strong>62 €</strong>
-          </div>
           <div className="hero-orbit" />
+          {heroCards.map((card, index) => (
+            <div key={card.id} className={`hero-card card-${"abc"[index] ?? "c"}`}>
+              <div className="hero-card-media">
+                {card.coverUrl ? (
+                  <img src={card.coverUrl} alt="" />
+                ) : (
+                  <span className="hero-emoji">{card.emoji}</span>
+                )}
+              </div>
+              <div className="hero-card-body">
+                <small>{card.title}</small>
+                <strong>{card.price}</strong>
+              </div>
+            </div>
+          ))}
+          <span className="hero-badge">♻️ 100% usato</span>
         </div>
       </section>
 
@@ -192,7 +210,15 @@ export function Home() {
         </div>
 
         {loading ? (
-          <Spinner label="Carico gli annunci…" />
+          <div className="item-grid" aria-hidden="true">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="skeleton-card">
+                <div className="skeleton-media" />
+                <div className="skeleton-line" />
+                <div className="skeleton-line short" />
+              </div>
+            ))}
+          </div>
         ) : error ? (
           <EmptyState
             title="Non riesco a caricare gli annunci"

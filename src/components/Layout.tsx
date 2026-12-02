@@ -71,11 +71,13 @@ export function Layout({ children }: { children: ReactNode }) {
               <NavLink
                 key={link.to}
                 to={link.to}
+                aria-label={link.label}
+                title={link.label}
                 className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
                 end={link.to === "/"}
               >
                 <link.icon width={19} height={19} />
-                {link.label}
+                <span className="nav-label">{link.label}</span>
               </NavLink>
             ))}
           </nav>

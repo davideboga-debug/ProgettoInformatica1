@@ -92,7 +92,7 @@ export function EmptyState({
   return (
     <div className="empty-state">
       {icon && <div className="empty-icon">{icon}</div>}
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       {description && <p>{description}</p>}
       {action}
     </div>

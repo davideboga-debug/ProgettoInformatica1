@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises";
 import dotenv from "dotenv";
+import { Client } from "pg";
+import { DeleteObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 dotenv.config({ path: ".env.local" });
 dotenv.config();
@@ -214,3 +216,32 @@ pass("Postgres: annuncio passato a sold dopo l'ordine");
 
 console.log("\n=== E2E PASS ===");
 console.log(JSON.stringify({ api: API, checks: checks.length, orderId: accepted.orderId }, null, 2));
+
+// Pulizia: la demo resta solo con i dati del seed.
+try {
+  const db = new Client({
+    connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL,
+  });
+  await db.connect();
+  await db.query(`DELETE FROM orders WHERE buyer_id = ANY($1) OR seller_id = ANY($1)`, [
+    [seller.id, buyer.id],
+  ]);
+  await db.query(`DELETE FROM app_users WHERE id = ANY($1)`, [[seller.id, buyer.id]]);
+  await db.end();
+
+  if (process.env.AWS_ENDPOINT_URL_S3 && process.env.AWS_ACCESS_KEY_ID) {
+    const s3 = new S3Client({
+      endpoint: process.env.AWS_ENDPOINT_URL_S3,
+      region: process.env.AWS_REGION,
+      credentials: {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? "",
+      },
+      forcePathStyle: true,
+    });
+    await s3.send(new DeleteObjectCommand({ Bucket: "item-photos", Key: presign.key }));
+  }
+  console.log("✓ Pulizia: utenti, ordini e foto di test rimossi");
+} catch (error) {
+  console.warn("⚠ Pulizia dati di test non riuscita:", error instanceof Error ? error.message : error);
+}
