@@ -1,4 +1,4 @@
-const CACHE = "riuso-shell-v2";
+const CACHE = "riuso-shell-v3";
 // Il service worker vive nella root del deploy (anche su sottocartelle, es. GitHub Pages).
 const BASE = new URL("./", self.location.href).pathname;
 const INDEX = `${BASE}index.html`;
@@ -35,8 +35,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(INDEX, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(INDEX, copy));
+          }
           return response;
         })
         .catch(() => caches.match(INDEX).then((cached) => cached || Response.error())),
