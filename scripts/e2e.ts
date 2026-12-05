@@ -227,6 +227,12 @@ try {
     [seller.id, buyer.id],
   ]);
   await db.query(`DELETE FROM app_users WHERE id = ANY($1)`, [[seller.id, buyer.id]]);
+  // Rimuove anche le identità create su Neon Auth, altrimenti restano orfane.
+  const ids = [seller.id, buyer.id];
+  await db.query(`DELETE FROM neon_auth.session WHERE "userId" = ANY($1)`, [ids]);
+  await db.query(`DELETE FROM neon_auth.account WHERE "userId" = ANY($1)`, [ids]);
+  await db.query(`DELETE FROM neon_auth.member WHERE "userId" = ANY($1)`, [ids]);
+  await db.query(`DELETE FROM neon_auth."user" WHERE id = ANY($1)`, [ids]);
   await db.end();
 
   if (process.env.AWS_ENDPOINT_URL_S3 && process.env.AWS_ACCESS_KEY_ID) {

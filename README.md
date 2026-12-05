@@ -184,6 +184,9 @@ Note di progetto:
 - `payments` e `shipments` sono 1:1 con l'ordine; un ordine nasce già `paid` (pagamento demo).
 - Le foto non sono nel database: `item_photos.storage_key` punta all'oggetto; l'URL pubblico è
   costruito lato server dal bucket `item-photos` (policy `public_read`).
+- Prima dell'upload le immagini vengono normalizzate nel browser (`src/lib/images.ts`): le foto
+  HEIC/HEIF da iPhone sono convertite in JPEG con un decoder WASM caricato solo quando serve, le
+  immagini enormi vengono ridimensionate a 1600 px e l'orientamento EXIF viene applicato.
 - Indici su feed (`status, created_at`), categoria, venditore, offerte, ordini e recensioni.
 
 ## Configurazione Neon
