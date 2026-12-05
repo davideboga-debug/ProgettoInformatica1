@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, uploadImage } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { normalizeImage } from "../lib/images";
 import { useToast } from "../lib/toast";
 import type { Category, Size } from "../lib/types";
 import { CameraIcon, XIcon } from "../components/icons";
@@ -46,10 +47,20 @@ export function Sell() {
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
   }, [photos]);
 
-  function addFiles(files: FileList | null) {
-    if (!files) return;
-    const next = [...photos, ...Array.from(files)].slice(0, 6);
-    setPhotos(next);
+  async function addFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const room = Math.max(0, 6 - photos.length);
+    if (room === 0) {
+      showToast("Puoi caricare al massimo 6 foto", "error");
+      return;
+    }
+    try {
+      const selected = Array.from(files).slice(0, room);
+      const normalized = await Promise.all(selected.map((file) => normalizeImage(file)));
+      setPhotos((current) => [...current, ...normalized].slice(0, 6));
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Impossibile leggere la foto", "error");
+    }
   }
 
   function removePhoto(index: number) {
@@ -113,7 +124,10 @@ export function Sell() {
       <form className="sell-form" onSubmit={submit}>
         <section className="panel">
           <h2>Foto</h2>
-          <p className="muted">Fino a 6 immagini. La prima sarà la copertina dell'annuncio.</p>
+          <p className="muted">
+            Fino a 6 immagini. La prima sarà la copertina dell'annuncio. Le foto vengono ottimizzate
+            automaticamente, anche quelle da iPhone.
+          </p>
           <div className="photo-grid">
             {previews.map((preview, index) => (
               <div key={preview} className="photo-preview">
@@ -137,7 +151,10 @@ export function Sell() {
                   type="file"
                   accept="image/*"
                   multiple
-                  onChange={(event) => addFiles(event.target.files)}
+                  onChange={(event) => {
+                    void addFiles(event.target.files);
+                    event.target.value = "";
+                  }}
                   hidden
                 />
               </label>

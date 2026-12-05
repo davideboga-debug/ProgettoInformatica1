@@ -6,6 +6,7 @@ import { CameraIcon, PackageIcon, SparkIcon } from "../components/icons";
 import { api, uploadImage } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { timeAgo } from "../lib/format";
+import { normalizeImage } from "../lib/images";
 import { useToast } from "../lib/toast";
 import type { Item, Me, Profile, Review } from "../lib/types";
 
@@ -248,7 +249,20 @@ export function MyProfile() {
               type="file"
               accept="image/*"
               hidden
-              onChange={(event) => setAvatarFile(event.target.files?.[0] ?? null)}
+              onChange={(event) => {
+                const file = event.target.files?.[0] ?? null;
+                event.target.value = "";
+                if (!file) {
+                  setAvatarFile(null);
+                  return;
+                }
+                normalizeImage(file, 512)
+                  .then(setAvatarFile)
+                  .catch((err) => {
+                    setAvatarFile(null);
+                    showToast(err instanceof Error ? err.message : "Foto non valida", "error");
+                  });
+              }}
             />
           </label>
         </form>
