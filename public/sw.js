@@ -1,5 +1,15 @@
-const CACHE = "riuso-shell-v1";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHE = "riuso-shell-v2";
+// Il service worker vive nella root del deploy (anche su sottocartelle, es. GitHub Pages).
+const BASE = new URL("./", self.location.href).pathname;
+const INDEX = `${BASE}index.html`;
+const SHELL = [
+  BASE,
+  INDEX,
+  `${BASE}manifest.webmanifest`,
+  `${BASE}icons/icon.svg`,
+  `${BASE}icons/icon-192.png`,
+  `${BASE}icons/icon-512.png`,
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -19,17 +29,17 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith(`${BASE}api/`)) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put("/index.html", copy));
+          caches.open(CACHE).then((cache) => cache.put(INDEX, copy));
           return response;
         })
-        .catch(() => caches.match("/index.html").then((cached) => cached || Response.error())),
+        .catch(() => caches.match(INDEX).then((cached) => cached || Response.error())),
     );
     return;
   }

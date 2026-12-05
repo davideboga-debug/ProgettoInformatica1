@@ -21,7 +21,7 @@ Interfaccia in italiano, tema chiaro/scuro, layout responsive con bottom navigat
 ```mermaid
 flowchart LR
   subgraph Browser
-    PWA["React PWA<br/>Vite dev/preview proxy /api"]
+    PWA["React PWA<br/>Vite proxy in dev, VITE_API_URL in produzione"]
   end
   subgraph Neon["Neon (branch production)"]
     FN["Function api<br/>(Hono)"]
@@ -40,6 +40,23 @@ flowchart LR
 Il frontend non conosce l'URL della Function: in sviluppo e in preview Vite inoltra `/api/*` al
 dominio della Function, calcolato da `NEON_BRANCH_ID` + `NEON_FUNCTION_HOST_SUFFIX`. L'URL di
 Neon Auth viene iniettato a build time tramite `__NEON_AUTH_URL__` (da `NEON_AUTH_BASE_URL`).
+
+## Demo online
+
+**https://davideboga-debug.github.io/ProgettoInformatica1/**
+
+Il sito è ospitato su GitHub Pages (build statica, branch `gh-pages`). Le API restano su Neon
+Functions e il frontend le chiama direttamente via `VITE_API_URL`; l'origine GitHub Pages è tra i
+domini fidati di Neon Auth e tra le origini CORS consentite dalla Function.
+
+Per aggiornare la demo dopo una modifica:
+
+```bash
+npm run deploy:pages   # build con base /ProgettoInformatica1/ + push su gh-pages
+```
+
+Il routing SPA su GitHub Pages usa `404.html` (copia della shell) e `.nojekyll`, generati
+automaticamente dallo script `scripts/pages-build.mjs`.
 
 ## Schema ER / logico
 

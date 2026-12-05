@@ -15,11 +15,12 @@ import { MyProfile, UserProfile } from "./pages/Profile";
 import { Sell } from "./pages/Sell";
 
 export default function App() {
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
   return (
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={basename || "/"}>
             <Layout>
               <Routes>
                 <Route path="/" element={<Home />} />

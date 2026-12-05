@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => {
     : undefined;
 
   return {
+    base: env.VITE_BASE || "/",
     plugins: [react()],
     define: {
       __NEON_AUTH_URL__: JSON.stringify(authUrl),
