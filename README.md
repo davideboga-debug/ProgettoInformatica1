@@ -60,122 +60,13 @@ automaticamente dallo script `scripts/pages-build.mjs`.
 
 ## Schema ER / logico
 
-```mermaid
-erDiagram
-  APP_USERS ||--o{ ITEMS : "vende"
-  APP_USERS ||--o{ FAVORITES : "salva"
-  APP_USERS ||--o{ OFFERS : "propone"
-  APP_USERS ||--o{ ORDERS : "compra"
-  APP_USERS ||--o{ ORDERS : "vende"
-  APP_USERS ||--o{ REVIEWS : "scrive"
-  APP_USERS ||--o{ REVIEWS : "riceve"
+Diagramma entità–relazioni completo (cardinalità, vincoli, legenda) e fonti:
 
-  CATEGORIES ||--o{ ITEMS : "classifica"
-  SIZES ||--o{ ITEMS : "taglia"
+- [`docs/er-diagram.md`](docs/er-diagram.md) — diagramma Mermaid + spiegazione delle relazioni
+- [`docs/er-diagram.svg`](docs/er-diagram.svg) · [`docs/er-diagram.png`](docs/er-diagram.png) — versione renderizzata
+- [`db/migrations/0001_init.sql`](db/migrations/0001_init.sql) — schema SQL di riferimento
 
-  ITEMS ||--o{ ITEM_PHOTOS : "ha"
-  ITEMS ||--o{ FAVORITES : "è salvato"
-  ITEMS ||--o{ OFFERS : "riceve"
-  ITEMS ||--o{ ORDERS : "viene venduto"
-
-  ORDERS ||--|| PAYMENTS : "pagamento demo"
-  ORDERS ||--|| SHIPMENTS : "spedizione"
-  ORDERS ||--o| REVIEWS : "recensione"
-
-  APP_USERS {
-    text id PK "= sub del JWT Neon Auth"
-    text email
-    text display_name
-    text avatar_key
-    text bio
-    text city
-    timestamptz created_at
-  }
-  CATEGORIES {
-    serial id PK
-    text slug UK
-    text name
-    text icon
-  }
-  SIZES {
-    serial id PK
-    text label UK
-    int sort_order
-  }
-  ITEMS {
-    uuid id PK
-    text seller_id FK
-    text title
-    text description
-    int price_cents
-    int category_id FK
-    int size_id FK
-    text condition "nuovo|come_nuovo|ottimo|buono|discreto"
-    text status "draft|active|reserved|sold|archived"
-    text city
-    timestamptz created_at
-  }
-  ITEM_PHOTOS {
-    uuid id PK
-    uuid item_id FK
-    text storage_key "chiave su Object Storage"
-    int sort_order
-  }
-  FAVORITES {
-    text user_id PK,FK
-    uuid item_id PK,FK
-    timestamptz created_at
-  }
-  OFFERS {
-    uuid id PK
-    uuid item_id FK
-    text buyer_id FK
-    int amount_cents
-    text message
-    text status "pending|accepted|declined|expired|withdrawn"
-    timestamptz created_at
-    timestamptz responded_at
-  }
-  ORDERS {
-    uuid id PK
-    uuid item_id FK
-    text buyer_id FK
-    text seller_id FK
-    int amount_cents
-    text status "pending|paid|shipped|delivered|cancelled"
-    text shipping_name
-    text shipping_address
-    text shipping_city
-    text shipping_postal_code
-    timestamptz created_at
-  }
-  PAYMENTS {
-    uuid id PK
-    uuid order_id FK,UK
-    text provider "demo"
-    text status "pending|paid|refunded|failed"
-    int amount_cents
-    timestamptz paid_at
-  }
-  SHIPMENTS {
-    uuid id PK
-    uuid order_id FK,UK
-    text carrier
-    text tracking_number
-    text status "preparing|shipped|in_transit|delivered"
-    timestamptz shipped_at
-    timestamptz delivered_at
-  }
-  REVIEWS {
-    uuid id PK
-    uuid order_id FK,UK
-    text author_id FK
-    text subject_id FK
-    smallint rating "1..5"
-    text comment
-    timestamptz created_at
-  }
-```
+![Diagramma ER di Riuso](docs/er-diagram.png)
 
 Note di progetto:
 
@@ -294,6 +185,7 @@ Output atteso: 16 check `✓` e `=== E2E PASS ===`.
 ```
 api/                 Function Hono (db, auth JWT, storage S3)
 db/migrations/       schema SQL versionato
+docs/                diagramma ER (md, svg, png)
 scripts/             migrate, seed, e2e
 src/                 PWA React (pagine, componenti, lib)
 public/              manifest, service worker, icone
